@@ -1,8 +1,6 @@
-from typing import List, Callable
+from typing import Callable, List
 
-import numpy as np
-
-from environment import State, ManipulatorEnv
+from environment import ManipulatorEnv, State
 
 
 class RRTPlanner:

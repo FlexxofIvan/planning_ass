@@ -1,9 +1,9 @@
-import numpy as np
 import pickle
-from environment import State, ManipulatorEnv
+
+import numpy as np
+from environment import ManipulatorEnv, State
 from rrt import RRTPlanner
 from video_util import animate_plan
-
 
 # You are free to change any interfaces for your needs.
 

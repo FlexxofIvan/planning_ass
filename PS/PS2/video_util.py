@@ -1,10 +1,10 @@
-import numpy as np
-import matplotlib.pyplot as plt
-import cv2
-
 from typing import List, Optional
-from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
+
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
 from environment import ManipulatorEnv, State
+from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
 
 
 def animate_plan(env: ManipulatorEnv, plan: List[State], video_output_file: Optional[str] = "solve_4R.mp4"):
@@ -16,29 +16,35 @@ def animate_plan(env: ManipulatorEnv, plan: List[State], video_output_file: Opti
     :param video_output_file: If not None, saves animation to this file. Suggested extension is .mp4.
     """
     video_writer = None
-    fig = plt.figure()
-    ax = plt.gca()
-    ax.set_xlim([-4, 4])
-    ax.set_ylim([-2.5, 2.5])
-    for i, state in enumerate(plan):
-        env.state = state
-        env.render(plt_show=False)
+    fig, ax = plt.subplots()
+    canvas = FigureCanvas(fig) if video_output_file is not None else None
+    try:
+        for state in plan:
+            ax.clear()
+            plt.sca(ax)
+            env.state = state
+            env.render(plt_show=False)
+            ax.set(xlim=(-4.5, 4.5), ylim=(-4.5, 4.5))
+            ax.set_aspect("equal", adjustable="box")
 
-        canvas = FigureCanvas(fig)
-        canvas.draw()
-        mat = np.array(canvas.renderer._renderer)
-        mat = cv2.cvtColor(mat, cv2.COLOR_RGB2BGR)
-        if video_writer is not None:
-            video_writer.write(mat)
-        elif video_output_file is not None:
-            video_writer = cv2.VideoWriter(video_output_file, cv2.VideoWriter_fourcc(*'mp4v'), 10,
-                                           (mat.shape[1], mat.shape[0]))
-            video_writer.write(mat)
+            if canvas is None:
+                plt.pause(0.05)
+                continue
 
-        if i != len(plan) - 1:
-            plt.pause(0.05)
-            plt.clf()
-        else:
-            if video_writer is not None:
-                video_writer.release()
+            canvas.draw()
+            frame = cv2.cvtColor(np.asarray(canvas.buffer_rgba()), cv2.COLOR_RGBA2BGR)
+            if video_writer is None:
+                height, width = frame.shape[:2]
+                video_writer = cv2.VideoWriter(
+                    video_output_file, cv2.VideoWriter_fourcc(*"mp4v"), 10, (width, height)
+                )
+                if not video_writer.isOpened():
+                    raise RuntimeError(f"Could not open video output: {video_output_file}")
+            video_writer.write(frame)
+
+        if canvas is None:
             plt.show()
+    finally:
+        if video_writer is not None:
+            video_writer.release()
+        plt.close(fig)
