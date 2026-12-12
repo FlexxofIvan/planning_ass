@@ -1,5 +1,6 @@
-import torch, torch.nn as nn
 import numpy as np
+from torch import nn
+
 
 def expert_policy(state: np.ndarray) -> int:
     """
@@ -14,8 +15,7 @@ def expert_policy(state: np.ndarray) -> int:
     action : int
         0 → push left, 1 → push right
     """
-    # Gains found by simple pole‑placement / LQR (hard‑coded)
-    K = np.array([-2.0, -2.0, 12.0, 3.0])   # tunning them
+    K = np.array([-0.16871127, -0.44902978, 16.51995843, 5.56281162])  # Task 1 CEM
     torque = np.dot(K, state)
     a = 0
     if torque>0:     # >0 → right, else left

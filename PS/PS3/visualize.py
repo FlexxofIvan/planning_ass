@@ -14,7 +14,6 @@ import gymnasium as gym
 import numpy as np
 import torch
 from gymnasium.wrappers import RecordVideo
-
 from policy import Net_IL, expert_policy
 
 
@@ -85,7 +84,7 @@ def record_expert_episode(env_name='CartPole-v1', video_folder='videos',
         Length (timesteps survived) of each recorded episode.
     """
     os.makedirs(video_folder, exist_ok=True)
-    env = gym.make(env_name, render_mode='rgb_array')
+    env = gym.make(env_name, render_mode='rgb_array', max_episode_steps=max_steps,)
     env = RecordVideo(env, video_folder=video_folder,
                       episode_trigger=lambda episode_id: True,
                       disable_logger=True)
